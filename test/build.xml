@@ -1,0 +1,50 @@
+<project name="Trace Analyzer tests" default="test" basedir="..">
+    <property name="javac.release" value="17"/>
+    <property name="libs" location="lib"/>
+    <property name="test.output" location="test/output"/>
+    <property name="junit.jar" location="test/lib/junit-platform-console-standalone-1.14.3.jar"/>
+    <path id="test.dependencies">
+        <pathelement location="${junit.jar}"/>
+        <fileset dir="${libs}" includes="*.jar"/>
+    </path>
+    <target name="compile">
+        <mkdir dir="${test.output}/main"/>
+        <mkdir dir="${test.output}/test"/>
+        <javac release="${javac.release}" srcdir="src" destdir="${test.output}/main" includeantruntime="false" encoding="UTF-8" debug="true">
+            <classpath refid="test.dependencies"/>
+        </javac>
+        <javac release="${javac.release}" srcdir="test/src" destdir="${test.output}/test" includeantruntime="false" encoding="UTF-8" debug="true">
+            <classpath><path refid="test.dependencies"/><pathelement location="${test.output}/main"/></classpath>
+        </javac>
+    </target>
+    <target name="test" depends="compile">
+        <java classname="org.junit.platform.console.ConsoleLauncher" fork="true" failonerror="true" timeout="60000">
+            <!-- The window is laid out but never shown, so macOS needn't give it a place in the Dock. -->
+            <jvmarg value="-Dapple.awt.UIElement=true"/>
+            <classpath>
+                <path refid="test.dependencies"/>
+                <pathelement location="${test.output}/main"/>
+                <pathelement location="${test.output}/test"/>
+                <pathelement location="resources"/>
+            </classpath>
+            <arg value="execute"/><arg value="--scan-class-path=${test.output}/test"/><arg value="--include-engine=junit-jupiter"/><arg value="--fail-if-no-tests"/>
+            <arg value="--reports-dir=${test.output}/reports"/>
+        </java>
+    </target>
+    <target name="pictures" depends="compile" description="Draw the window from some traces, to test/output/pictures">
+        <java classname="com.dom.traceanalyzer.ui.Pictures" fork="true" failonerror="true">
+            <jvmarg value="-Dapple.awt.UIElement=true"/>
+            <classpath><path refid="test.dependencies"/><pathelement location="${test.output}/main"/><pathelement location="${test.output}/test"/></classpath>
+            <arg file="${test.output}/pictures"/><arg file="${traces}"/>
+        </java>
+    </target>
+    <target name="lint" description="Compile production sources with deprecation and unchecked warnings">
+        <mkdir dir="${test.output}/lint"/>
+        <!-- US-ASCII on purpose: an IDE may compile with another encoding, so source text uses \u escapes. -->
+        <javac release="${javac.release}" srcdir="src" destdir="${test.output}/lint" includeantruntime="false" encoding="US-ASCII">
+            <classpath refid="test.dependencies"/>
+            <compilerarg value="-Xlint:deprecation,unchecked"/>
+        </javac>
+    </target>
+    <target name="clean"><delete dir="${test.output}"/></target>
+</project>

@@ -1,0 +1,3 @@
+*.bat text eol=crlf
+# Read exactly as Oracle wrote them
+*.trc -text

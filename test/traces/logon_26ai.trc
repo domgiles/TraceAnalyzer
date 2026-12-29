@@ -1,0 +1,177 @@
+Trace file /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_5509.trc
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Version 23.26.4.0.0
+Build label:    RDBMS_23.26.4.0.0DBRU_LINUX.ARM64_261007.1
+ORACLE_HOME:    /opt/oracle/product/26ai/dbhomeFree
+System name:	Linux
+Node name:	242e8a09e987
+Release:	6.6.137-0-virt
+Version:	#1-Alpine SMP PREEMPT_DYNAMIC 2026-04-30 12:31:36
+Machine:	aarch64
+CLID:	P
+Instance name: FREE
+Instance number: 1
+Database name: FREE 
+Database unique name: FREE 
+Database id: 1519115872
+Database role: PRIMARY
+Redo thread mounted by this instance: 1
+Oracle binary inode: 	2243221
+Oracle process number: 0
+Unix process pid:       5509
+             created:   2026-12-29T16:52:58.-4081-4081+00:00
+             image:     
+
+
+*** 2026-12-29T16:52:59.833973+00:00 (CDB$ROOT(1))
+2026-12-29 16:52:59.833061 : fsd_notify_cb: FsDirect not implemented
+
+*** 2026-12-29T16:52:59.839205+00:00 (SOE(4))
+*** SESSION ID:(98.63671) 2026-12-29T16:52:59.839320+00:00
+*** SERVICE NAME:(soe) 2026-12-29T16:52:59.839333+00:00
+*** MODULE NAME:(JDBC Thin Client) 2026-12-29T16:52:59.839338+00:00
+*** ACTION NAME:() 2026-12-29T16:52:59.839342+00:00
+*** CONTAINER ID:(4) 2026-12-29T16:52:59.839346+00:00
+*** CLIENT IP:(172.17.0.1) 2026-12-29T16:52:59.839354+00:00
+*** CONNECTION ID:(8vvYpM7/QhGydpERs8OIYw==) 2026-12-29T16:52:59.839361+00:00
+ 
+WAIT #0: nam='Allocate PGA memory from OS' ela=4 Bytes=196608 where=1 p3=0 obj#=4294967295 tim=1798563179839191
+WAIT #0: nam='SQL*Net message to client' ela=0 driver id=1413697536 #bytes=3430 p3=0 obj#=4294967295 tim=1798563179840780
+WAIT #0: nam='SQL*Net message from client' ela=8990 driver id=1413697536 #bytes=1 p3=0 obj#=4294967295 tim=1798563179849791
+=====================
+PARSING IN CURSOR #281472779047400 len=82 dep=1 uid=0 oct=3 lid=0 tim=1798563179850759 hv=3873422482 ad='21d379010' sqlid='0k8522rmdzg4k'
+select privilege# from sysauth$ where (grantee#=:1 or grantee#=1) and privilege#>0
+END OF STMT
+PARSE #281472779047400:c=73,e=73,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=2057665657,tim=1798563179850758
+WAIT #281472779047400: nam='Allocate UGA memory from OS' ela=10 Bytes=65536 where=1 p3=0 obj#=4294967295 tim=1798563179850869
+BINDS #281472779047400:
+
+ Bind#0
+  oacdty=02 mxl=22(22) mxlc=00 mal=00 scl=00 pre=00
+  oacflg=08 fl2=1000001 frm=00 csi=00 siz=24 off=0
+  kxsbbbfp=ffff7d024d90  bln=22  avl=03  flg=05
+  value=195
+EXEC #281472779047400:c=112,e=112,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=2057665657,tim=1798563179850949
+FETCH #281472779047400:c=86,e=86,p=0,cr=4,cu=0,mis=0,r=1,dep=1,og=4,plh=2057665657,tim=1798563179851063
+=====================
+PARSING IN CURSOR #281472779342864 len=226 dep=1 uid=0 oct=3 lid=0 tim=1798563179851127 hv=3008674554 ad='2179acfe8' sqlid='5dqz0hqtp9fru'
+select /*+ connect_by_filtering index(sysauth$ i_sysauth1) */ privilege#, bitand(nvl(option$, 0), 72), grantee#, level from sysauth$ connect by grantee#=prior privilege# and privilege#>0 start with grantee#=:1 and privilege#>0
+END OF STMT
+PARSE #281472779342864:c=36,e=36,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=1227530427,tim=1798563179851127
+WAIT #281472779342864: nam='Allocate UGA memory from OS' ela=4 Bytes=131072 where=1 p3=0 obj#=4294967295 tim=1798563179851191
+WAIT #281472779342864: nam='Allocate UGA memory from OS' ela=7 Bytes=65536 where=2 p3=0 obj#=4294967295 tim=1798563179851279
+BINDS #281472779342864:
+
+ Bind#0
+  oacdty=02 mxl=22(22) mxlc=00 mal=00 scl=00 pre=00
+  oacflg=08 fl2=1000001 frm=00 csi=00 siz=24 off=0
+  kxsbbbfp=ffff7d06cfb8  bln=22  avl=02  flg=05
+  value=3
+EXEC #281472779342864:c=0,e=198,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=1227530427,tim=1798563179851361
+FETCH #281472779342864:c=0,e=78,p=0,cr=5,cu=0,mis=0,r=1,dep=1,og=4,plh=1227530427,tim=1798563179851449
+FETCH #281472779342864:c=0,e=2,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=1227530427,tim=1798563179851477
+STAT #281472779342864 id=1 cnt=1 pid=0 pos=1 obj=0 op='CONNECT BY WITH FILTERING (cr=5 pr=0 pw=0 str=1 time=99 dr=0 dw=0 us)'
+STAT #281472779342864 id=2 cnt=1 pid=1 pos=1 obj=151 op='TABLE ACCESS BY INDEX ROWID BATCHED SYSAUTH$ (cr=3 pr=0 pw=0 str=1 time=44 dr=0 dw=0 us cost=3 size=33 card=3)'
+STAT #281472779342864 id=3 cnt=1 pid=2 pos=1 obj=154 op='INDEX RANGE SCAN I_SYSAUTH1 (cr=2 pr=0 pw=0 str=1 time=11 dr=0 dw=0 us cost=2 size=0 card=3)'
+STAT #281472779342864 id=4 cnt=0 pid=1 pos=2 obj=0 op='HASH JOIN  (cr=2 pr=0 pw=0 str=1 time=18 dr=0 dw=0 us cost=9 size=192 card=8)'
+STAT #281472779342864 id=5 cnt=0 pid=4 pos=1 obj=0 op='NESTED LOOPS  (cr=2 pr=0 pw=0 str=1 time=11 dr=0 dw=0 us cost=9 size=192 card=8)'
+STAT #281472779342864 id=6 cnt=1 pid=5 pos=1 obj=0 op='STATISTICS COLLECTOR  (cr=0 pr=0 pw=0 str=1 time=3 dr=0 dw=0 us)'
+STAT #281472779342864 id=7 cnt=1 pid=6 pos=1 obj=0 op='CONNECT BY PUMP  (cr=0 pr=0 pw=0 str=1 time=2 dr=0 dw=0 us)'
+STAT #281472779342864 id=8 cnt=0 pid=5 pos=2 obj=151 op='TABLE ACCESS BY INDEX ROWID BATCHED SYSAUTH$ (cr=2 pr=0 pw=0 str=1 time=4 dr=0 dw=0 us cost=2 size=33 card=3)'
+STAT #281472779342864 id=9 cnt=0 pid=8 pos=1 obj=154 op='INDEX RANGE SCAN I_SYSAUTH1 (cr=2 pr=0 pw=0 str=1 time=3 dr=0 dw=0 us cost=1 size=0 card=3)'
+STAT #281472779342864 id=10 cnt=0 pid=4 pos=2 obj=151 op='TABLE ACCESS BY INDEX ROWID BATCHED SYSAUTH$ (cr=0 pr=0 pw=0 str=0 time=0 dr=0 dw=0 us cost=2 size=33 card=3)'
+STAT #281472779342864 id=11 cnt=0 pid=10 pos=1 obj=154 op='INDEX FULL SCAN I_SYSAUTH1 (cr=0 pr=0 pw=0 str=0 time=0 dr=0 dw=0 us cost=1 size=0 card=3)'
+CLOSE #281472779342864:c=0,e=5,dep=1,type=1,tim=1798563179851662
+FETCH #281472779047400:c=0,e=3,p=0,cr=1,cu=0,mis=0,r=0,dep=1,og=4,plh=2057665657,tim=1798563179851672
+STAT #281472779047400 id=1 cnt=1 pid=0 pos=1 obj=0 op='INLIST ITERATOR  (cr=5 pr=0 pw=0 str=1 time=101 dr=0 dw=0 us)'
+STAT #281472779047400 id=2 cnt=1 pid=1 pos=1 obj=154 op='INDEX RANGE SCAN I_SYSAUTH1 (cr=5 pr=0 pw=0 str=2 time=92 dr=0 dw=0 us cost=2 size=24 card=3)'
+CLOSE #281472779047400:c=0,e=4,dep=1,type=1,tim=1798563179851710
+=====================
+PARSING IN CURSOR #281472779346992 len=43 dep=1 uid=0 oct=3 lid=0 tim=1798563179851905 hv=3117107889 ad='210d30790' sqlid='9mb61uqwwqkpj'
+select spare6 from sys.user$ where user#=:1
+END OF STMT
+PARSE #281472779346992:c=0,e=29,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=2709293936,tim=1798563179851905
+BINDS #281472779346992:
+
+ Bind#0
+  oacdty=02 mxl=22(22) mxlc=00 mal=00 scl=00 pre=00
+  oacflg=08 fl2=1000001 frm=00 csi=00 siz=24 off=0
+  kxsbbbfp=ffff7cf1ef68  bln=22  avl=03  flg=05
+  value=195
+EXEC #281472779346992:c=0,e=30,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=2709293936,tim=1798563179851960
+FETCH #281472779346992:c=0,e=81,p=0,cr=2,cu=0,mis=0,r=1,dep=1,og=4,plh=2709293936,tim=1798563179852047
+STAT #281472779346992 id=1 cnt=1 pid=0 pos=1 obj=22 op='TABLE ACCESS CLUSTER USER$ (cr=2 pr=0 pw=0 str=1 time=83 dr=0 dw=0 us cost=1 size=6 card=1)'
+STAT #281472779346992 id=2 cnt=1 pid=1 pos=1 obj=11 op='INDEX UNIQUE SCAN I_USER# (cr=1 pr=0 pw=0 str=1 time=23 dr=0 dw=0 us cost=0 size=0 card=1)'
+CLOSE #281472779346992:c=0,e=35,dep=1,type=1,tim=1798563179852097
+=====================
+PARSING IN CURSOR #281472777970736 len=98 dep=1 uid=195 oct=42 lid=195 tim=1798563179852143 hv=1847592229 ad='0' sqlid='g1tu651r20195'
+ALTER SESSION SET TIME_ZONE='Europe/London' NLS_LANGUAGE='AMERICAN' NLS_TERRITORY='UNITED KINGDOM'
+END OF STMT
+PARSE #281472777970736:c=0,e=10,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=0,plh=0,tim=1798563179852143
+EXEC #281472777970736:c=0,e=132,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=0,plh=0,tim=1798563179852295
+CLOSE #281472777970736:c=0,e=1,dep=1,type=1,tim=1798563179852308
+*** CLIENT DRIVER:(jdbcthin : 23.26.4.0.0) 2026-12-29T16:52:59.853482+00:00
+ 
+=====================
+PARSING IN CURSOR #281472779480064 len=148 dep=1 uid=0 oct=6 lid=0 tim=1798563179853478 hv=1015030160 ad='205e61bc0' sqlid='8btyg0wy808ch'
+update sys.user$ set spare1=spare1-BITAND(spare1, 1048576), spare6=DECODE(to_char(:2, 'YYYY-MM-DD'), '0000-00-00', to_date(NULL), :2) where user#=:1
+END OF STMT
+PARSE #281472779480064:c=65,e=65,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=2447725225,tim=1798563179853478
+BINDS #281472779480064:
+
+ Bind#0
+  oacdty=12 mxl=07(07) mxlc=00 mal=00 scl=00 pre=00
+  oacflg=10 fl2=0000 frm=00 csi=00 siz=8 off=0
+  kxsbbbfp=20ed6ee80  bln=07  avl=07  flg=09
+  value="12/29/2026 16:52:59"
+ Bind#1
+  No oacdef for this bind.
+ Bind#2
+  oacdty=02 mxl=22(22) mxlc=00 mal=00 scl=00 pre=00
+  oacflg=00 fl2=0000 frm=00 csi=00 siz=24 off=0
+  kxsbbbfp=ffff7d08d718  bln=22  avl=03  flg=05
+  value=195
+EXEC #281472779480064:c=308,e=308,p=0,cr=2,cu=2,mis=0,r=1,dep=1,og=4,plh=2447725225,tim=1798563179853844
+STAT #281472779480064 id=1 cnt=0 pid=0 pos=1 obj=22 op='UPDATE  USER$ (cr=2 pr=0 pw=0 str=1 time=206 dr=0 dw=0 us)'
+STAT #281472779480064 id=2 cnt=1 pid=1 pos=1 obj=22 op='TABLE ACCESS CLUSTER USER$ (cr=2 pr=0 pw=0 str=1 time=10 dr=0 dw=0 us cost=1 size=27 card=1)'
+STAT #281472779480064 id=3 cnt=1 pid=2 pos=1 obj=11 op='INDEX UNIQUE SCAN I_USER# (cr=1 pr=0 pw=0 str=1 time=3 dr=0 dw=0 us cost=0 size=0 card=1)'
+=====================
+PARSING IN CURSOR #281472779471840 len=271 dep=1 uid=0 oct=3 lid=0 tim=1798563179854212 hv=3876120609 ad='215531118' sqlid='f0h5rpzmhju11'
+select SYS_CONTEXT('USERENV', 'SERVER_HOST'), SYS_CONTEXT('USERENV', 'DB_UNIQUE_NAME'), SYS_CONTEXT('USERENV', 'INSTANCE_NAME'), SYS_CONTEXT('USERENV', 'INSTANCE'), STARTUP_TIME, SYS_CONTEXT('USERENV', 'DB_DOMAIN'), SYS_CONTEXT('USERENV', 'SERVICE_NAME')  from v$instance
+END OF STMT
+PARSE #281472779471840:c=52,e=52,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=4175978637,tim=1798563179854212
+EXEC #281472779471840:c=42,e=42,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=4175978637,tim=1798563179854285
+FETCH #281472779471840:c=94,e=94,p=0,cr=0,cu=0,mis=0,r=1,dep=1,og=4,plh=4175978637,tim=1798563179854389
+STAT #281472779471840 id=1 cnt=1 pid=0 pos=1 obj=0 op='MERGE JOIN CARTESIAN (cr=0 pr=0 pw=0 str=1 time=46 dr=0 dw=0 us cost=0 size=24 card=1)'
+STAT #281472779471840 id=2 cnt=1 pid=1 pos=1 obj=0 op='MERGE JOIN CARTESIAN (cr=0 pr=0 pw=0 str=1 time=36 dr=0 dw=0 us cost=0 size=13 card=1)'
+STAT #281472779471840 id=3 cnt=1 pid=2 pos=1 obj=0 op='MERGE JOIN CARTESIAN (cr=0 pr=0 pw=0 str=1 time=24 dr=0 dw=0 us cost=0 size=0 card=1)'
+STAT #281472779471840 id=4 cnt=1 pid=3 pos=1 obj=0 op='FIXED TABLE FULL X$QUIESCE (cr=0 pr=0 pw=0 str=1 time=17 dr=0 dw=0 us cost=0 size=0 card=1)'
+STAT #281472779471840 id=5 cnt=1 pid=3 pos=2 obj=0 op='BUFFER SORT (cr=0 pr=0 pw=0 str=1 time=5 dr=0 dw=0 us cost=0 size=0 card=1)'
+STAT #281472779471840 id=6 cnt=1 pid=5 pos=1 obj=0 op='FIXED TABLE FULL X$KJIDT (cr=0 pr=0 pw=0 str=1 time=5 dr=0 dw=0 us cost=0 size=0 card=1)'
+STAT #281472779471840 id=7 cnt=1 pid=2 pos=2 obj=0 op='BUFFER SORT (cr=0 pr=0 pw=0 str=1 time=12 dr=0 dw=0 us cost=0 size=13 card=1)'
+STAT #281472779471840 id=8 cnt=1 pid=7 pos=1 obj=0 op='FIXED TABLE FULL X$KSUXSINST (cr=0 pr=0 pw=0 str=1 time=10 dr=0 dw=0 us cost=0 size=13 card=1)'
+STAT #281472779471840 id=9 cnt=1 pid=1 pos=2 obj=0 op='BUFFER SORT (cr=0 pr=0 pw=0 str=1 time=6 dr=0 dw=0 us cost=0 size=11 card=1)'
+STAT #281472779471840 id=10 cnt=1 pid=9 pos=1 obj=0 op='FIXED TABLE FULL X$KVIT (cr=0 pr=0 pw=0 str=1 time=6 dr=0 dw=0 us cost=0 size=11 card=1)'
+CLOSE #281472779471840:c=0,e=133,dep=1,type=1,tim=1798563179854544
+=====================
+PARSING IN CURSOR #281472779468560 len=399 dep=1 uid=0 oct=3 lid=0 tim=1798563179854595 hv=1746571902 ad='2155b9d38' sqlid='5msn3n5n1p4my'
+select decode(upper(failover_method), NULL, 0 , 'BASIC', 1, 'PRECONNECT', 2 , 'PREPARSE', 4 , 0), decode(upper(failover_type), NULL, 1,  'NONE', 1, 'SESSION', 2, 'SELECT',  4, 'TRANSACTION',  8, 'AUTO' , 32,  1 ), failover_retries, failover_delay, flags, nvl(replay_initiation_timeout, 900), decode(upper(session_state_consistency), 'STATIC', 16, 'HYBRID', 256,  0) from sys.service$ where name = :1
+END OF STMT
+PARSE #281472779468560:c=0,e=38,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=395742348,tim=1798563179854595
+BINDS #281472779468560:
+
+ Bind#0
+  oacdty=01 mxl=32(03) mxlc=00 mal=00 scl=00 pre=00
+  oacflg=10 fl2=0001 frm=01 csi=873 siz=32 off=0
+  kxsbbbfp=ffff7d08ae50  bln=32  avl=03  flg=05
+  value="soe"
+EXEC #281472779468560:c=0,e=42,p=0,cr=0,cu=0,mis=0,r=0,dep=1,og=4,plh=395742348,tim=1798563179854670
+FETCH #281472779468560:c=0,e=34,p=0,cr=2,cu=0,mis=0,r=0,dep=1,og=4,plh=395742348,tim=1798563179854712
+STAT #281472779468560 id=1 cnt=0 pid=0 pos=1 obj=602 op='TABLE ACCESS FULL SERVICE$ (cr=2 pr=0 pw=0 str=1 time=37 dr=0 dw=0 us cost=2 size=44 card=1)'
+CLOSE #281472779468560:c=0,e=2,dep=1,type=1,tim=1798563179854742
+WAIT #0: nam='SQL*Net message to client' ela=6 driver id=1413697536 #bytes=2340 p3=0 obj#=4294967295 tim=1798563179854869
+
+*** 2026-12-29T16:53:39.584911+00:00 (SOE(4))
+WAIT #0: nam='SQL*Net message from client' ela=39729937 driver id=1413697536 #bytes=1 p3=0 obj#=4294967295 tim=1798563219584826
+XCTEND rlbk=0, rd_only=1, tim=1798563219585286
+CLOSE #281472779480064:c=14,e=15,dep=0,type=0,tim=1798563219585395

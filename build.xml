@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<project name="Trace Analyzer" default="all" basedir="." xmlns:ivy="antlib:org.apache.ivy.ant">
+    <property name="mylib" location="lib"/>
+    <property name="output.dir" location="classes"/>
+    <property name="source.dir" location="src"/>
+    <property name="jar.dir" location="jar"/>
+    <property name="run.dir" location="${basedir}"/>
+    <property name="ivy.install.version" value="2.4.0"/>
+    <property name="ivy.jar.dir" value="${basedir}/ivy"/>
+    <property name="ivy.jar.file" value="${ivy.jar.dir}/ivy.jar"/>
+
+    <target name="download-ivy" unless="skip.download">
+        <mkdir dir="${ivy.jar.dir}"/>
+        <echo message="installing ivy..."/>
+        <get src="https://repo1.maven.org/maven2/org/apache/ivy/ivy/${ivy.install.version}/ivy-${ivy.install.version}.jar"
+             dest="${ivy.jar.file}" usetimestamp="true"/>
+    </target>
+
+    <target name="install-ivy" depends="download-ivy" description="Install ivy">
+        <path id="ivy.lib.path">
+            <fileset dir="${ivy.jar.dir}" includes="*.jar"/>
+        </path>
+        <taskdef resource="org/apache/ivy/ant/antlib.xml" uri="antlib:org.apache.ivy.ant" classpathref="ivy.lib.path"/>
+    </target>
+
+    <target name="download-libs" depends="install-ivy" description="resolve dependencies">
+        <echo message="${mylib}"/>
+        <echo message="Retrieving Java libs where needed..."/>
+        <mkdir dir="${mylib}"/>
+        <ivy:retrieve pattern="${mylib}/[artifact].[ext]"/>
+    </target>
+
+    <path id="classpath">
+        <pathelement location="${output.dir}"/>
+        <fileset dir="${mylib}">
+            <include name="**/*.jar"/>
+        </fileset>
+    </path>
+
+    <target name="init">
+        <tstamp/>
+        <mkdir dir="${output.dir}"/>
+        <mkdir dir="${jar.dir}"/>
+    </target>
+
+    <target name="all" description="Build the project" depends="createjar,compile"/>
+
+    <target name="clean" description="Clean the project">
+        <delete includeemptydirs="true" quiet="true">
+            <fileset dir="${output.dir}" includes="**/*"/>
+            <fileset dir="${jar.dir}" includes="**/*"/>
+        </delete>
+    </target>
+
+    <target name="compile" depends="init" description="compile the source ">
+        <echo message="Compiling code to ${output.dir}"/>
+        <javac srcdir="${source.dir}" destdir="${output.dir}" release="17" encoding="UTF-8" includeantruntime="false" debug="on">
+            <classpath refid="classpath"/>
+        </javac>
+    </target>
+    <target name="test" description="Run the unit tests">
+        <ant antfile="test/build.xml" target="test" inheritAll="false"/>
+    </target>
+    <target name="report" depends="compile" description="Print what's in some traces: ant report -Dtraces='file-or-directory ...'">
+        <java classname="com.dom.traceanalyzer.kernel.TraceReport" fork="true" failonerror="true" classpath="${output.dir}">
+            <arg line="${traces}"/>
+        </java>
+    </target>
+    <target name="createjar" depends="clean,compile" description="generate the distribution">
+        <jar destfile="${jar.dir}/traceanalyzer.jar">
+            <manifest>
+                <attribute name="Main-Class" value="com.dom.traceanalyzer.TraceAnalyzer"/>
+            </manifest>
+            <fileset dir="${output.dir}">
+                <include name="**/*.class"/>
+            </fileset>
+            <zipgroupfileset dir="${mylib}" includes="**/*.jar"/>
+        </jar>
+    </target>
+    <target name="dist" depends="createjar" description="Build a folder that runs anywhere there's Java 17, in dist/traceanalyzer">
+        <mkdir dir="dist/traceanalyzer"/>
+        <copy todir="dist/traceanalyzer" overwrite="true">
+            <fileset file="${jar.dir}/traceanalyzer.jar"/>
+            <fileset dir="traceanalyzer" includes="traceanalyzer,traceanalyzer.bat"/>
+        </copy>
+        <chmod file="dist/traceanalyzer/traceanalyzer" perm="755"/>
+    </target>
+    <target name="run" depends="compile" description="Open the window: ant run -Dtraces='file-or-directory ...'">
+        <property name="traces" value=""/>
+        <java classname="com.dom.traceanalyzer.TraceAnalyzer" fork="true" classpathref="classpath">
+            <arg line="${traces}"/>
+        </java>
+    </target>
+    <target name="pictures" description="Draw the window from some traces, to test/output/pictures: ant pictures -Dtraces=folder">
+        <ant antfile="test/build.xml" target="pictures"/>
+    </target>
+</project>

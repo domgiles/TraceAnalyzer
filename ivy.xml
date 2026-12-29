@@ -1,0 +1,9 @@
+<ivy-module version="2.0">
+    <info organisation="com.dom" module="traceanalyzer"/>
+    <configurations defaultconfmapping="default">
+        <conf name="default"/>
+    </configurations>
+    <dependencies>
+        <dependency org="com.formdev" name="flatlaf" rev="2.0.2"/>
+    </dependencies>
+</ivy-module>
