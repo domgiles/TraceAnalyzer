@@ -1,5 +1,7 @@
 package com.dom.traceanalyzer.ui;
 
+import com.dom.traceanalyzer.collect.Databases;
+import com.dom.traceanalyzer.collect.OracleCollector;
 import com.dom.traceanalyzer.kernel.Analysis;
 import com.dom.traceanalyzer.kernel.Session;
 import com.dom.traceanalyzer.kernel.SqlType;
@@ -142,7 +144,7 @@ final class TraceFrame extends JFrame {
         Ui.Surface header = new Ui.Surface(new BorderLayout(16, 0), () -> Theme.now().panel(), "b");
         header.setBorder(Ui.pad(11, 18, 12, 18));
         header.add(left, BorderLayout.CENTER);
-        header.add(Ui.row(8, Ui.muted("Times in", 0), unitChoice, look, new Ui.Button("Open traces\u2026", new Ui.Glyph(Ui.Shape16.FOLDER), Ui.Kind.PRIMARY, this::choose)), BorderLayout.EAST);
+        header.add(Ui.row(8, Ui.muted("Times in", 0), unitChoice, look, new Ui.Button("Collect a trace\u2026", null, Ui.Kind.PLAIN, this::collect), new Ui.Button("Open traces\u2026", new Ui.Glyph(Ui.Shape16.FOLDER), Ui.Kind.PRIMARY, this::choose)), BorderLayout.EAST);
         return header;
     }
 
@@ -255,9 +257,9 @@ final class TraceFrame extends JFrame {
     private JPanel empty() {
         Ui.Card card = new Ui.Card(new BorderLayout(0, 10));
         card.setBorder(Ui.pad(24, 28, 24, 28));
-        card.add(Ui.text("Open some traces", 4, Font.BOLD), BorderLayout.NORTH);
-        card.add(Ui.muted("Choose trace files or a folder of them, or drop them here. Files Oracle split are joined up for you.", 0), BorderLayout.CENTER);
-        card.add(Ui.row(0, new Ui.Button("Open traces\u2026", new Ui.Glyph(Ui.Shape16.FOLDER), Ui.Kind.PRIMARY, this::choose)), BorderLayout.SOUTH);
+        card.add(Ui.text("See where the time went", 4, Font.BOLD), BorderLayout.NORTH);
+        card.add(Ui.muted("Open trace files or a folder of them, drop them here, or collect a new trace from a running database.", 0), BorderLayout.CENTER);
+        card.add(Ui.row(10, new Ui.Button("Open traces\u2026", new Ui.Glyph(Ui.Shape16.FOLDER), Ui.Kind.PRIMARY, this::choose), new Ui.Button("Collect a trace\u2026", null, Ui.Kind.PLAIN, this::collect)), BorderLayout.SOUTH);
         return centred(card);
     }
     private JPanel loading() {
@@ -334,6 +336,15 @@ final class TraceFrame extends JFrame {
         for (File file : chooser.getSelectedFiles()) paths.add(file.toPath());
         settings.setFolder(chooser.getCurrentDirectory().toPath());
         load(paths);
+    }
+
+    /** Traces something running now, then opens what it recorded. */
+    private void collect() {
+        if (reading()) return;
+        new CollectDialog(this, new Databases(settings.home()), Path.of(System.getProperty("user.home"), "Traces"), OracleCollector::new, folder -> {
+            settings.setFolder(folder.getParent());
+            load(List.of(folder));
+        }).open();
     }
 
     private final class Drop extends TransferHandler {

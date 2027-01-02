@@ -43,8 +43,8 @@ several are on the go at once. Then it adds things up:
 It also remembers when every single execution ran and where it is in the file. That's what lets you pick out a few seconds, or go from
 a dot on a chart to the original lines of trace.
 
-Your files are only ever read, never changed, and nothing leaves your machine. You don't need a database connection either, just the
-files.
+Your files are only ever read, never changed, and nothing in them leaves your machine. It only connects to a database if you ask it to
+[collect a trace](collecting-a-trace.md#letting-trace-analyzer-do-it), and then only to that one.
 
 ## A few things that catch people out
 

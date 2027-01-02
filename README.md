@@ -30,9 +30,16 @@ go right down to the bind values and the original lines of trace for a single ex
 
 It'll also point out statements that keep failing, and ones that scan a whole table to find a few rows.
 
+**Collect the trace in the first place.** Give it a logon to your database and it'll show you what's running. Pick a session, or a whole
+application, and it switches tracing on, switches it off again, fetches the files and opens them. You don't need to log on to the
+server. It needs Oracle Database 12.2 or later.
+
+![Choosing a session to trace](docs/images/collect.png)
+
 ## Getting started
 
-You'll need Java 17 or later. You don't need an Oracle client or a database connection, just the trace files.
+You'll need Java 17 or later. You don't need an Oracle client, and if you've already got some trace files you don't need a database
+either.
 
 Download the zip from the [latest release](https://github.com/domgiles/TraceAnalyzer/releases/latest), unzip it and start it:
 
@@ -43,22 +50,13 @@ cd traceanalyzer
 
 On Windows, run `traceanalyzer.bat`. You can leave out the path and use **Open traces…**, or drop some files on the window.
 
-If you haven't got a trace yet, this is the quickest way to make one. It works with Oracle Database 12c onwards.
-
-```sql
-alter session set tracefile_identifier = 'my_trace';
-exec dbms_monitor.session_trace_enable(waits => true, binds => true);
-
--- run whatever's slow
-
-exec dbms_monitor.session_trace_disable;
-select value from v$diag_info where name = 'Default Trace File';
-```
+If you haven't got a trace yet, click **Collect a trace…** and it'll get one for you, as described above. You can also
+[do it yourself in SQL](docs/collecting-a-trace.md#doing-it-yourself).
 
 ## Documentation
 
 - [How it works](docs/how-it-works.md): what's in a trace file and what Trace Analyzer does with it
-- [Collecting a trace](docs/collecting-a-trace.md): tracing your own session, somebody else's, or a whole application
+- [Collecting a trace](docs/collecting-a-trace.md): letting Trace Analyzer do it, or doing it yourself
 - [Reading a trace](docs/reading-a-trace.md): what everything in the window means, with a worked example
 
 ## Building it
@@ -79,4 +77,5 @@ If you're going to work on the code, [the kernel notes](docs/kernel.md) explain 
 ## Be careful with your traces
 
 A trace can hold SQL text, bind values, and host and user names, so think about who you share one with. `.gitignore` keeps `*.trc` out of
-this repository, apart from some small ones made for the tests. Everything in the pictures comes from SwingBench, so none of it's real.
+this repository, apart from some small ones made for the tests. Everything in the pictures is made up or
+comes from SwingBench, so none of it's real.

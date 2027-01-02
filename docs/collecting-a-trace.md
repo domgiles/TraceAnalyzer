@@ -1,11 +1,62 @@
 # Collecting a trace
 
-There are three steps: switch tracing on for the right session, let it do whatever's slow, and switch it off again. Then you go and
-find the file.
+There are three steps: switch tracing on for the right session, let it do whatever's slow, and switch it off again. Then somebody has to
+go and find the file. Trace Analyzer can do all of that for you, or you can do it yourself in SQL.
+
+## Letting Trace Analyzer do it
+
+Click **Collect a trace…** and add your database. It needs 12.2 or later, and you should connect to the same pluggable database as your
+application.
+
+![Choosing a session to trace](images/collect.png)
+
+1. **Pick what to trace.** You'll see the sessions that are busy right now, what they're waiting for and the SQL they're running. Tick
+   **Idle ones too** to see everybody. If you pick one from a connection pool it'll suggest tracing the whole application, because the
+   work you're after could turn up on any of them.
+2. **Start it, then do whatever's slow.** It stops by itself after five minutes unless you change that. Bind values are included. Untick
+   them if the data's sensitive.
+3. **Stop it.** It checks that tracing really is off, fetches the files and opens them. They're kept in a `Traces` folder in your home
+   directory, so you can go back to them.
+
+![A trace running](images/collect-running.png)
+
+If you try to close it while a trace is running, it'll ask you what to do first. If your machine crashes or loses its network, nothing can
+switch tracing off for you. Connect again when you can, and it'll show you anything that's been left on.
+
+### What it needs
+
+A DBA can use it straight away. For anybody else, this is enough, and if something's missing it'll show you which of these to ask for:
+
+```sql
+grant create session to trace_user;
+grant execute on sys.dbms_monitor to trace_user;
+grant select on sys.v_$session to trace_user;
+grant select on sys.v_$process to trace_user;
+grant select on sys.dba_enabled_traces to trace_user;
+grant select on sys.v_$diag_trace_file to trace_user;
+grant select on sys.v_$diag_trace_file_contents to trace_user;
+```
+
+These two are optional. The first shows the text of the SQL each session's running, rather than just its SQL ID. The second lets it tell
+you if there's a limit on the size of a trace.
+
+```sql
+grant select on sys.v_$sql to trace_user;
+grant select on sys.v_$parameter to trace_user;
+```
+
+Remember that this lets somebody trace any session in that database and read what's in it, so be choosy about who gets it.
+
+### On RAC
+
+It works on the instance you're connected to, which is usually enough to see what's going on. Use a connect string that goes to one
+particular instance.
+
+## Doing it yourself
 
 These examples are for Oracle Database 12c onwards, which is what Trace Analyzer is aimed at.
 
-## Before you start
+### Before you start
 
 - **Trace as little as you can.** One slow session for a few minutes is far more useful than the whole database for an hour. Tracing
   slows things down a bit, and the files get big. Mine came to 2.3 GB for 16 users over ten minutes.
@@ -16,7 +67,7 @@ These examples are for Oracle Database 12c onwards, which is what Trace Analyzer
 - **Bind values are real data.** If you trace them, the file could hold customer names, account numbers, anything. Leave them out if
   that's a problem, and be careful who you send it to.
 
-## What to ask for
+### What to ask for
 
 All of these take the same three options:
 
@@ -26,7 +77,7 @@ All of these take the same three options:
 | `binds` | `TRUE`, unless the data's sensitive | Shows you the values behind a slow execution |
 | `plan_stat` | Leave it out | You get the plan from each cursor's first execution. `'all_executions'` gives you all of them, and a much bigger file |
 
-## Your own session
+### Your own session
 
 This is the easiest one, and a good place to start. Giving the file a name of its own makes it much easier to find.
 
@@ -43,7 +94,7 @@ exec dbms_monitor.session_trace_disable;
 If you can't use `DBMS_MONITOR`, `exec dbms_session.session_trace_enable(waits => true, binds => true);` does the same job. Use
 `dbms_session.session_trace_disable` to stop it.
 
-## Somebody else's session
+### Somebody else's session
 
 Find it first:
 
@@ -63,7 +114,7 @@ exec dbms_monitor.session_trace_enable(session_id => 216, serial_num => 22779, w
 exec dbms_monitor.session_trace_disable(session_id => 216, serial_num => 22779);
 ```
 
-## An application with a connection pool
+### An application with a connection pool
 
 With a connection pool there's no one session to trace, because the work moves around between them. Trace the service your application
 connects to instead. Every session using it gets its own file, and you can open the lot together.
@@ -91,7 +142,7 @@ exec dbms_monitor.client_id_trace_enable(client_id => 'jsmith', waits => true, b
 exec dbms_monitor.client_id_trace_disable(client_id => 'jsmith');
 ```
 
-## Check that it's off
+### Check that it's off
 
 Please don't skip this. Tracing by service, module or client carries on until somebody stops it, even if the database is restarted. This
 shows anything that's still on:
@@ -103,7 +154,7 @@ from   dba_enabled_traces;
 
 You want `no rows selected`. It doesn't list tracing you switched on for a single session, but that stops when the session disconnects.
 
-## Finding the file
+### Finding the file
 
 For your own session, just ask:
 
@@ -129,7 +180,7 @@ select value from v$diag_info where name = 'Diag Trace';
 Copy the `.trc` files to your machine. You don't need the `.trm` files next to them. Keep the original names, because that's how files
 that belong together are matched up.
 
-### If you can't log on to the server
+#### If you can't log on to the server
 
 From 12.2 you can read a trace file with a query, as long as you've got access to the view. In SQL*Plus:
 

@@ -224,7 +224,7 @@ final class Ui {
 
     // -- Controls -------------------------------------------------------------
 
-    enum Kind { PRIMARY, PLAIN, TOOL, LINK }
+    enum Kind { PRIMARY, STOP, PLAIN, TOOL, LINK }
     static final class Button extends JButton {
         private Kind kind;
         Button(String text,Icon icon,Kind kind,Runnable action) {
@@ -233,7 +233,7 @@ final class Ui {
             if(action!=null) addActionListener(event->action.run());
             style();
         }
-        private boolean filled() { return kind==Kind.PRIMARY; }
+        private boolean filled() { return kind==Kind.PRIMARY || kind==Kind.STOP; }
         private void style() {
             setContentAreaFilled(false); setOpaque(false); setBorderPainted(false); setFocusPainted(false);
             boolean strong=filled() || kind==Kind.LINK;
@@ -244,13 +244,13 @@ final class Ui {
         @Override public Color getForeground() {
             if(kind==null) return super.getForeground();
             if(!isEnabled()) return filled() ? new Color(255,255,255,190) : Theme.now().muted();
-            return switch(kind) { case PRIMARY -> Color.WHITE; case LINK -> Theme.now().accent(); default -> Theme.now().text(); };
+            return switch(kind) { case PRIMARY, STOP -> Color.WHITE; case LINK -> Theme.now().accent(); default -> Theme.now().text(); };
         }
         @Override protected void paintComponent(Graphics graphics) {
             Graphics2D g=smooth(graphics); Shape shape=new RoundRectangle2D.Float(.5f,.5f,getWidth()-1f,getHeight()-1f,8,8);
             boolean hover=isEnabled() && getModel().isRollover(),down=getModel().isArmed() && getModel().isPressed();
             if(filled()) {
-                Color fill=Theme.PRIMARY;
+                Color fill=kind==Kind.STOP ? Theme.STOP : Theme.PRIMARY;
                 if(!isEnabled()) fill=new Color(fill.getRed(),fill.getGreen(),fill.getBlue(),120);
                 else if(down || hover) fill=new Color((int)(fill.getRed()*.88),(int)(fill.getGreen()*.88),(int)(fill.getBlue()*.88));
                 g.setColor(fill); g.fill(shape);
@@ -266,6 +266,34 @@ final class Ui {
             g.dispose(); super.paintComponent(graphics);
         }
     }
+    /** One of a row of choices joined together. */
+    static final class Segment extends JToggleButton {
+        Segment(String text,ButtonGroup group,Runnable action) { super(text); group.add(this); addActionListener(event->action.run()); }
+        @Override public void updateUI() { setUI(new BasicToggleButtonUI()); setContentAreaFilled(false); setOpaque(false); setFocusPainted(false); setBorder(pad(8,15,8,15)); }
+        @Override public Font getFont() { return font(0,isSelected() ? Font.BOLD : Font.PLAIN); }
+        @Override public Color getForeground() { return Theme.now().text(); }
+        /** As wide as it is in bold, so choosing one doesn't move the others. */
+        @Override public Dimension getPreferredSize() { FontMetrics m=getFontMetrics(font(0,Font.BOLD)); return new Dimension(m.stringWidth(getText())+30,m.getHeight()+16); }
+        @Override public Dimension getMaximumSize() { return getPreferredSize(); }
+        @Override protected void paintComponent(Graphics graphics) {
+            Graphics2D g=smooth(graphics); g.setColor(isSelected() ? Theme.now().selection() : Theme.now().field()); g.fillRect(0,0,getWidth(),getHeight());
+            g.setColor(Theme.now().border()); g.drawRect(0,0,getWidth()-1,getHeight()-1);
+            if(isFocusOwner()) { g.setColor(Theme.now().accent()); g.draw(new RoundRectangle2D.Float(3.5f,3.5f,getWidth()-7f,getHeight()-7f,6,6)); }
+            g.dispose(); super.paintComponent(graphics);
+        }
+    }
+    /** Small text that wraps. */
+    static final class Note extends JTextArea {
+        private final Supplier<Color> colour;
+        Note(String text,Supplier<Color> colour) { super(text); this.colour=colour; setEditable(false); setFocusable(false); setLineWrap(true); setWrapStyleWord(true); setColumns(20); }
+        @Override public void updateUI() { super.updateUI(); setOpaque(false); setFont(font(-1,Font.PLAIN)); setBorder(pad(0,0,0,0)); }
+        @Override public Color getForeground() { return colour==null ? super.getForeground() : colour.get(); }
+        @Override public void setBounds(int x,int y,int width,int height) {
+            boolean changed=width!=getWidth(); super.setBounds(x,y,width,height);
+            if(changed) SwingUtilities.invokeLater(this::revalidate); // Wrapped text knows its height once it has a width.
+        }
+    }
+    static Note note(String text) { return new Note(text,()->Theme.now().muted()); }
     /** Underlined tabs, as across the top of the SwingBench run view. */
     static final class Tab extends JToggleButton {
         Tab(String text) { super(text); }

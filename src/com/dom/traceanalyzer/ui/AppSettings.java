@@ -23,6 +23,9 @@ final class AppSettings {
         }
     }
 
+    /** The folder everything's remembered in. */
+    Path home() { return file.toAbsolutePath().getParent(); }
+
     Theme.Appearance appearance() { return choice(Theme.Appearance.class, "appearance", Theme.Appearance.SYSTEM); }
     void setAppearance(Theme.Appearance appearance) { set("appearance", appearance.name()); }
 

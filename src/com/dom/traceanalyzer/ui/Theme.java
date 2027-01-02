@@ -23,7 +23,7 @@ final class Theme {
     static final String UNACCOUNTED="Not accounted for";
 
     /** Buttons keep the same blue in both looks; white text is readable on it. */
-    static final Color PRIMARY=new Color(0x2370B8);
+    static final Color PRIMARY=new Color(0x2370B8),STOP=new Color(0xB42318);
 
     private static final Palette WHITE=new Palette(false,c(0xF2F2F2),c(0xFFFFFF),c(0xFFFFFF),c(0xC9CCD1),c(0xE4E6E9),c(0x111418),c(0x5F6670),
         c(0x2370B8),c(0xE6F0F9),c(0xEEF0F2),c(0xFFFFFF),
