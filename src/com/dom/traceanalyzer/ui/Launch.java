@@ -14,12 +14,19 @@ public final class Launch {
         AppSettings settings = new AppSettings(Path.of(System.getProperty("user.home"), ".traceanalyzer", "preferences.properties"));
         boolean systemDark = settings.appearance() == Theme.Appearance.SYSTEM && Theme.systemIsDark();
         System.setProperty("apple.awt.application.name", "Trace Analyzer");
+        AppIcon.putInDock();
         SwingStartup.run(() -> {
             Theme.apply(settings.appearance(), systemDark);
-            TraceFrame frame = new TraceFrame(settings, systemDark);
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.open();
-            frame.load(paths);
+            Splash splash = new Splash();
+            try {
+                TraceFrame frame = new TraceFrame(settings, systemDark);
+                frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                frame.load(paths); // Gets on with reading them in the meantime.
+                splash.giveWayTo(frame::open);
+            } catch (RuntimeException | Error e) {
+                splash.close(); // Or it would stay up, and keep the program running.
+                throw e;
+            }
         });
     }
 }

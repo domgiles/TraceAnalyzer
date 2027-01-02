@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.dom.traceanalyzer.kernel.Analysis;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -161,6 +162,32 @@ class WindowTest {
         assertEquals("5.020", Units.SECONDS.time(5.02e6));
         assertEquals("5,020.0", Units.MILLIS.time(5.02e6));
         assertEquals("5,020,000", Units.MICROS.time(5.02e6));
+    }
+
+    @Test void theIconIsThereAtEverySize() throws Exception {
+        BufferedImage icon = AppIcon.image();
+        assertEquals(512, icon.getWidth());
+        assertEquals(0, icon.getRGB(0, 0) >>> 24);
+        assertEquals(636, AppIcon.withSpaceAround(icon).getWidth());
+        assertEquals(List.of(16, 20, 24, 32, 40, 48, 64, 128, 256), AppIcon.images().stream().map(each -> each.getWidth(null)).toList());
+    }
+
+    @Test void theSplashScreenFollowsTheLook() throws Exception {
+        for (Theme.Appearance look : List.of(Theme.Appearance.WHITE, Theme.Appearance.BLACK)) {
+            BufferedImage drawn = swing(() -> {
+                Theme.apply(look, false);
+                Splash.Art art = new Splash.Art(true, "2 January 2027");
+                art.setSize(art.getPreferredSize());
+                BufferedImage image = new BufferedImage(1360, 760, BufferedImage.TYPE_INT_ARGB);
+                java.awt.Graphics2D g = image.createGraphics();
+                g.scale(2, 2);
+                art.paint(g);
+                g.dispose();
+                return image;
+            });
+            assertEquals(0, drawn.getRGB(0, 0) >>> 24, "the corners are clear");
+            assertEquals(Theme.now().accent().getRGB(), drawn.getRGB(116, 196), "the line above the name");
+        }
     }
 
     @Test void axisMarksAreRoundAndNotTooMany() {

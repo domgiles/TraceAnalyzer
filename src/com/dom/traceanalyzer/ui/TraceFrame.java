@@ -83,7 +83,7 @@ final class TraceFrame extends JFrame {
         appearance = settings.appearance();
         units = settings.units();
         setTitle("Trace Analyzer");
-        setIconImages(Ui.Mark.images());
+        setIconImages(AppIcon.images());
 
         Ui.Surface content = new Ui.Surface(new BorderLayout(), () -> Theme.now().ground(), "");
         setContentPane(content);
